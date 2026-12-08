@@ -1,0 +1,44 @@
+# S Packery Inc. - Afrihost Linux (Apache/LiteSpeed) rules
+# Linux equivalent of web.config (which only applies on Windows/IIS).
+
+Options -Indexes
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1. Bare domain -> https://www (leave SSL certificate checks alone)
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTP_HOST} !^www\.packery\.co\.za$ [NC]
+  RewriteRule ^(.*)$ https://www.packery.co.za/$1 [R=301,L]
+
+  # 2. http -> https (also respects a proxy that terminates SSL)
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^(.*)$ https://www.packery.co.za/$1 [R=301,L]
+</IfModule>
+
+# Block server-only files
+<FilesMatch "^(_config\.php|_lib\.php|_config\.sample\.php|\.user\.ini|web\.config|\.htaccess)$">
+  Require all denied
+</FilesMatch>
+
+# File types
+AddType font/woff2 .woff2
+AddType font/woff .woff
+AddType application/manifest+json .webmanifest
+AddType application/json .json
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  <If "%{REQUEST_URI} =~ m#^/_next/static/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+</IfModule>
+
+# Uploads (college applications with attachments)
+LimitRequestBody 8388608

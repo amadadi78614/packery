@@ -54,14 +54,15 @@ Testimonials (`/api/testimonial`) go to `CONTACT_TO_EMAIL` with reference TS-XXX
 
 On Vercel, add the same keys under Project → Settings → Environment Variables.
 
-## Hosting on Afrihost (Windows/IIS + PHP)
-The same code also builds as a static site with PHP form handlers, for the firm's Afrihost "Windows Gold Home" package (PHP 8.3):
+## Hosting on Afrihost (Linux + PHP)
+The same code also builds as a static site with PHP form handlers, for the firm's Afrihost "Linux Gold" package (moved from Windows Gold Home on 8 Dec 2026):
 ```bash
-npm run build:afrihost   # → ./out (static pages + /api/*.php + web.config)
+npm run build:afrihost   # → ./out (static pages + /api/*.php + .htaccess + web.config)
 ```
 - Forms post to `/api/contact.php`, `/api/college-apply.php`, `/api/testimonial.php` (PHPMailer, sending through the firm's own mailbox).
 - Mail settings live in `api/_config.php` on the server (template: `afrihost/api/_config.sample.php`). Never commit it.
-- `web.config` sets the default document, the 404 page, font MIME types, caching and security headers.
+- `.htaccess` (Linux) sets https/www redirects, the 404 page, font MIME types, caching, security headers and blocks server-only files; `api/lib/.htaccess` blocks the mail library.
+- `web.config` (only used if hosted on Windows/IIS again) sets the default document, the 404 page, font MIME types, caching and security headers.
 - Automatic deploys: `.github/workflows/deploy-afrihost.yml` (FTP). Enable with repo variable `AFRIHOST_DEPLOY=true`
   and secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `SMTP_PASSWORD`.
 - Google reviews are fetched at build time on this host (they refresh on each deploy).
